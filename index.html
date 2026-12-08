@@ -724,14 +724,13 @@ function path(route,lang=S.lang,slug=null,q=null){
   if(q){const s=new URLSearchParams(q).toString(); if(s) p+='?'+s;}
   return p;
 }
-const href = (route,slug,q) => '#'+path(route,S.lang,slug,q);
+const href = (route,slug,q) => path(route,S.lang,slug,q);
 
 function parse(){
-  let h = decodeURIComponent(location.hash.replace(/^#/,'')) || '/az';
-  const [p,qs] = h.split('?');
+  const p = decodeURIComponent(location.pathname), qs = location.search.slice(1);
   const parts = p.split('/').filter(Boolean);
   const lang = LANGS.includes(parts[0]) ? parts[0] : null;
-  if(!lang){location.replace('#/az');return false;}
+  if(!lang){history.replaceState(null,'','/az');return parse();}
   S.lang = lang; S.q = Object.fromEntries(new URLSearchParams(qs||''));
   const seg = parts[1]||'';
   S.route = Object.keys(ROUTES).find(r => ROUTES[r][lang]===seg) || '404';
@@ -752,19 +751,19 @@ function header(){
 }
 function langSwitch(){
   return `<div class="lang"><button class="lang-btn" data-act="lang">${S.lang.toUpperCase()} ${I('chev')}</button>
-   <div class="lang-menu">${LANGS.map(l=>`<a href="#${path(S.route==='404'?'home':S.route,l,S.slug,S.q)}" class="${l===S.lang?'cur':''}">${LANG_NAMES[l]} <span>${l.toUpperCase()}</span></a>`).join('')}</div></div>`;
+   <div class="lang-menu">${LANGS.map(l=>`<a href="${path(S.route==='404'?'home':S.route,l,S.slug,S.q)}" class="${l===S.lang?'cur':''}">${LANG_NAMES[l]} <span>${l.toUpperCase()}</span></a>`).join('')}</div></div>`;
 }
 function drawer(){
   return `<div class="drawer-panel"><button class="close" data-act="drawer-close">${I('x')}</button>
    <nav>${NAV.map(r=>`<a href="${href(r)}" class="${S.route===r?'active':''}">${t('nav_'+r)}</a>`).join('')}</nav>
-   <div class="drawer-langs">${LANGS.map(l=>`<a href="#${path(S.route==='404'?'home':S.route,l,S.slug,S.q)}" class="${l===S.lang?'cur':''}">${l.toUpperCase()}</a>`).join('')}</div>
+   <div class="drawer-langs">${LANGS.map(l=>`<a href="${path(S.route==='404'?'home':S.route,l,S.slug,S.q)}" class="${l===S.lang?'cur':''}">${l.toUpperCase()}</a>`).join('')}</div>
    <a class="btn btn-primary" href="${ARASH}" target="_blank" rel="noopener">${t('cta_consult')} ${I('out')}</a></div>`;
 }
 function footer(){
   return `<footer class="footer"><div class="wrap">
    <div class="top">${logo()}
     <nav class="fnav">${NAV.map(r=>`<a href="${href(r)}">${t('nav_'+r)}</a>`).join('')}</nav>
-    <div class="socials">${langSwitch()}<a href="#" aria-label="Instagram">${I('ig')}</a><a href="#" aria-label="LinkedIn">${I('li')}</a><a href="#" aria-label="YouTube">${I('yt')}</a></div>
+    <div class="socials">${langSwitch()}<a href="https://www.instagram.com/" target="_blank" rel="noopener" aria-label="Instagram">${I('ig')}</a><a href="https://www.linkedin.com/" target="_blank" rel="noopener" aria-label="LinkedIn">${I('li')}</a><a href="https://www.youtube.com/" target="_blank" rel="noopener" aria-label="YouTube">${I('yt')}</a></div>
    </div>
    <div class="bot"><span>${t('rights')}</span><span>${t('distributor')} &nbsp;<a href="${ARASH}" target="_blank" rel="noopener">Arash Company ${I('out')}</a></span></div>
   </div></footer>`;
@@ -931,7 +930,7 @@ function deviceDetail(){
      <span class="eyebrow">Candela</span><h1>${pname(p)}</h1><div class="tech">${L(p.tech)} · ${L(p.wl)}</div>
      <p class="desc">${L(p.long)}</p>
      <div class="kf">${p.feats.map(f=>`<div><span class="ck">${I('check')}</span>${L(FEAT[f])}</div>`).join('')}</div>
-     <div class="dd-ctas"><a class="btn btn-primary" href="${ARASH}" target="_blank" rel="noopener">${t('dev_cta')} ${I('out')}</a><a class="btn btn-outline" href="#" onclick="return false">${I('download')} ${t('brochure')}</a></div>
+     <div class="dd-ctas"><a class="btn btn-primary" href="${ARASH}" target="_blank" rel="noopener">${t('dev_cta')} ${I('out')}</a><a class="btn btn-outline" href="javascript:void(0)">${I('download')} ${t('brochure')}</a></div>
      <div class="dd-note">${I('award')} ${t('dev_note')}</div>
     </div>
    </div>
@@ -975,7 +974,7 @@ function clinicDetail(){
      <div class="irow"><span class="ii">${I('pin')}</span><div><small>${t('address')}</small><b>${c.street}, ${c.district}, ${L(CITIES[c.city])}</b></div></div>
      <div class="irow"><span class="ii">${I('phone')}</span><div><small>${t('phone')}</small><b>${c.phone}</b></div></div>
      <div class="irow"><span class="ii">${I('clock')}</span><div><small>${t('hours')}</small><b>${t('hours_v')}</b></div></div>
-     <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap"><a class="btn btn-primary btn-sm" href="tel:${c.phone.replace(/\s/g,'')}">${I('phone')} ${t('call')}</a><a class="btn btn-outline btn-sm" href="#" onclick="return false">${I('nav')} ${t('directions')}</a></div>
+     <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap"><a class="btn btn-primary btn-sm" href="tel:${c.phone.replace(/\s/g,'')}">${I('phone')} ${t('call')}</a><a class="btn btn-outline btn-sm" href="javascript:void(0)">${I('nav')} ${t('directions')}</a></div>
     </div>
     <div class="card"><h3>${I('sparkle')} ${t('devices_at')}</h3><div class="dev-list">
      ${devs.map(p=>`<a class="dev-row" href="${href('devices',p.slug)}"><span class="thumb"><img src="${IMG[p.img]}" alt=""></span><div><b>${p.name}</b><small>${L(p.tech)}</small></div><span class="go">${I('arrow')}</span></a>`).join('')}
@@ -1046,7 +1045,7 @@ pages['404'] = () => `${pageHero(t('nf_t'),t('nf_d'),['404'])}<section class="se
 function mock(){
   if(sessionStorage.getItem('mockHidden')) return '';
   const r = S.route==='404'?'home':S.route;
-  return `<div class="mh" data-act="mock"><span class="tagm">MOCKUP</span><span>${t('mock_hint')}: ${location.hash.slice(1)}</span><span>▾</span><button class="x" data-act="mock-x">✕</button></div>
+  return `<div class="mh" data-act="mock"><span class="tagm">MOCKUP</span><span>${t('mock_hint')}: ${location.pathname}${location.search}</span><span>▾</span><button class="x" data-act="mock-x">✕</button></div>
    <div class="alt">${LANGS.map(l=>`hreflang="${l}" → ${path(r,l,S.slug)}`).join('<br>')}</div>`;
 }
 
@@ -1079,6 +1078,10 @@ function rerenderFinder(){
 
 /* ---------- Events ---------- */
 document.addEventListener('click', e=>{
+  const link = e.target.closest('a[href^="/"]');
+  if(link && !link.target && !e.metaKey && !e.ctrlKey && !e.shiftKey && e.button===0 ){
+    e.preventDefault(); go(link.getAttribute('href')); return;
+  }
   const a = e.target.closest('[data-act]');
   const langOpen = document.querySelectorAll('.lang.open');
   if(!e.target.closest('.lang')) langOpen.forEach(l=>l.classList.remove('open'));
@@ -1113,7 +1116,8 @@ document.addEventListener('submit', e=>{
   const c=f.querySelector('[name=ok]').checked; document.getElementById('consent').classList.toggle('err',!c); if(!c) ok=false;
   if(ok){S.form='ok';document.getElementById('formbox').innerHTML=formOk();}
 });
-window.addEventListener('hashchange', ()=>render(true));
+window.addEventListener('popstate', ()=>render(false));
+function go(url){ if(url!==location.pathname+location.search){history.pushState(null,'',url);} render(true); }
 render(true);
 </script>
 </body>
